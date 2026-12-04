@@ -19,7 +19,7 @@ SOURCE_DIR = src/my_plugin
 PROJECT_NAME = horus-runtime-plugin
 ORGANIZATION = YOUR_ORGANIZATION_NAME
 
-.PHONY: test lint format type-check clean help ruff-check ruff-format-check mypy-check babel-update babel-check babel-add babel-extract
+.PHONY: test lint format type-check clean help ruff-check ruff-format-check mypy-check babel-update babel-check babel-add babel-extract release
 
 help:
 	@echo "Available commands:"
@@ -35,6 +35,7 @@ help:
 	@echo "  babel-add           Add a new language (usage: make babel-add LANG=es)"
 	@echo "  babel-extract       Extract translatable strings to messages.pot"
 	@echo "  clean               Remove cache files"
+	@echo "  release             Tag origin/main as vYYYY.M.D[.N] and publish a GitHub release (DRY_RUN=1 only prints the tag)"
 
 test:
 	# Set PYTHONPATH to current directory to ensure tests can find other test modules
@@ -98,3 +99,18 @@ babel-check:
 
 babel-add:
 	pybabel init -i $(MESSAGES_POT) -d $(LOCALE_DIR) -l $(LANG) -D $(DOMAIN)
+
+# Calendar version vYYYY.M.D for the first release of the UTC day, then
+# vYYYY.M.D.1, .2, ... (no zero padding). Tags origin/main and publishes the
+# GitHub release, which triggers the PyPI upload. DRY_RUN=1 only prints the
+# next tag.
+release:
+	@set -eu; \
+	git fetch -q --tags origin; \
+	today=$$(date -u +%Y.%m.%d | sed 's/\.0/./g'); \
+	last=$$(git tag -l "v$$today" "v$$today.*" | sed "s/^v$$today//; s/^\.//; s/^$$/0/" | grep -xE '[0-9]+' | sort -n | tail -1); \
+	if [ -z "$$last" ]; then tag="v$$today"; else tag="v$$today.$$((last + 1))"; fi; \
+	if [ -n "$(DRY_RUN)" ]; then echo "$$tag"; exit 0; fi; \
+	git tag -s "$$tag" -m "$$tag" origin/main; \
+	git push origin "$$tag"; \
+	gh release create "$$tag" --title "$${tag#v}" --generate-notes --verify-tag

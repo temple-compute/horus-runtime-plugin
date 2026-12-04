@@ -110,15 +110,15 @@ Import the wrapper as `_` (required by Babel's extractor) in any module with use
 ### Requirements
 
 - Python ≥ 3.13
-- `horus-runtime` ≥ 0.1.1 (install from source or PyPI)
+- `horus-runtime` ≥ 0.13.0 (install from source or PyPI)
 - [uv](https://docs.astral.sh/uv/) for managing the virtual environment and dependencies
 
 ### Setup
 
 This project uses [uv](https://docs.astral.sh/uv/) for dependency management and
 [hatchling](https://hatch.pypa.io/) + [`uv-dynamic-versioning`](https://github.com/ninoseki/uv-dynamic-versioning)
-for packaging. The version is derived from git tags (`vX.Y.Z`), falling back to
-`0.0.1` when no tag is present — never hard-code a version.
+for packaging. The version is derived from git tags, falling back to `0.0.1` when no
+tag is present — never hard-code a version.
 
 ```bash
 # Create the virtualenv and install the project + dev dependencies
@@ -129,8 +129,23 @@ uv run pre-commit install
 ```
 
 Run any command inside the environment with `uv run ...` (e.g. `uv run make test`).
-Cut a release by pushing a tag: `git tag v0.1.0 && git push --tags`, then publish a
-GitHub release — the `release` workflow builds and uploads to PyPI.
+### Releasing
+
+Releases use calendar versions, the same scheme as horus-runtime: the first release of a
+UTC day is tagged `vYYYY.M.D` and later ones that day `vYYYY.M.D.1`, `.2`, and so on, with
+no zero padding (`v2026.12.4`, `v2026.12.4.1`). The package version is the tag without
+the `v`. Merging to `main` never publishes anything; cut a release by hand:
+
+```bash
+make release DRY_RUN=1  # print the next tag only
+make release            # sign and push the tag on origin/main, create the GitHub release
+```
+
+Publishing the GitHub release triggers the `release` workflow, which refuses tags that do
+not match the scheme, then builds and uploads to PyPI.
+
+Pin `horus-runtime` with a lower bound only (`horus-runtime>=2026.12.4`): an upper bound
+such as `<1` or `~=0.12` blocks every calendar-versioned runtime release.
 
 ### Common commands
 
@@ -144,6 +159,7 @@ GitHub release — the `release` workflow builds and uploads to PyPI.
 | `make babel-add LANG=es` | Add a new language |
 | `make babel-check` | Verify all strings are translated |
 | `make clean` | Remove build artefacts and caches |
+| `make release` | Tag and publish a release (`DRY_RUN=1` to preview) |
 
 ---
 

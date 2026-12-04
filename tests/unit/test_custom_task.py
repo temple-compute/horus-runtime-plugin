@@ -75,7 +75,7 @@ class TestCustomTaskRun:
 class TestCustomTaskReset:
     """Verify CustomTask._reset() behaviour."""
 
-    def test_reset_raises_not_implemented(self) -> None:
+    async def test_reset_raises_not_implemented(self) -> None:
         """
         The template task raises NotImplementedError until the developer fills
         in the implementation. Replace this test with real assertions once
@@ -89,14 +89,14 @@ class TestCustomTaskReset:
                 runtime=CommandRuntime(command="echo 'Hello, World!'"),
                 target=LocalTarget(),
             )
-            task._reset()
+            await task._reset()
 
 
 @pytest.mark.unit
 class TestCustomTaskIsComplete:
     """Verify CustomTask.is_complete() behaviour."""
 
-    def test_is_complete_raises_not_implemented(self) -> None:
+    async def test_is_complete_raises_not_implemented(self) -> None:
         """
         The template task raises NotImplementedError until the developer fills
         in the implementation. Replace this test with real assertions once
@@ -110,4 +110,4 @@ class TestCustomTaskIsComplete:
                 runtime=CommandRuntime(command="echo 'Hello, World!'"),
                 target=LocalTarget(),
             )
-            task.is_complete()
+            await task.is_complete()

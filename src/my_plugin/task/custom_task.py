@@ -54,7 +54,7 @@ class CustomTask(BaseTask):
             _("CustomTask._run() is not implemented yet.")
         )
 
-    def _reset(self) -> None:
+    async def _reset(self) -> None:
         """
         Reset any internal state to allow for a retry.
         """
@@ -62,7 +62,7 @@ class CustomTask(BaseTask):
             "CustomTask._reset() is not implemented yet."
         )
 
-    def is_complete(self) -> bool:
+    async def is_complete(self) -> bool:
         """
         Return True if the task has completed successfully, False otherwise.
         """
